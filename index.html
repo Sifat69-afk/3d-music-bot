@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Bot (@Infinix65bot) — 3D Music Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glass {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .glass-strong {
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="sticky top-0 z-40 glass border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <a href="#" class="flex items-center gap-2 sm:gap-3 group shrink-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition">
+                    <i data-lucide="moon" class="w-4 h-4 text-white"></i>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white">Music Bot</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs text-cyan-400 font-medium">@Infinix65bot</span>
+                </div>
+            </a>
+            <nav class="flex items-center gap-2.5 sm:gap-5">
+                <a href="#search-section" class="text-xs sm:text-sm text-slate-300 hover:text-cyan-400 transition py-1">Search</a>
+                <a href="#about-section" class="text-xs sm:text-sm text-slate-300 hover:text-cyan-400 transition py-1">Developer</a>
+                <a href="https://t.me/Infinix65bot" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-cyan-900/40 transition active:scale-95">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span>Bot</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-8 sm:py-16 space-y-14 sm:space-y-20">
+        <section id="search-section" class="text-center space-y-5 sm:space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-[11px] sm:text-xs font-medium text-cyan-300 border border-cyan-500/30">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                Interactive 3D Audio Experience
+            </div>
+
+            <h1 class="font-display font-bold text-3xl sm:text-6xl tracking-tight leading-tight">
+                Find Any Song.<br>
+                <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 bg-clip-text text-transparent">
+                    Play & Download Instantly.
+                </span>
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-slate-400 text-xs sm:text-base leading-relaxed px-1">
+                Search millions of songs worldwide with live 3D visual reactions. Stream directly inside the website's built-in audio player or download tracks straight to your device.
+            </p>
+
+            <form id="search-form" class="max-w-2xl mx-auto mt-6 sm:mt-8">
+                <div class="glass-strong p-1.5 sm:p-2 rounded-2xl flex items-center gap-1.5 sm:gap-2 shadow-2xl shadow-cyan-950/50 border border-white/15 focus-within:border-cyan-400/60 transition">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-2 sm:ml-3 shrink-0"></i>
+                    <input
+                        id="search-input"
+                        type="text"
+                        placeholder="Search song or artist..."
+                        class="w-full min-w-0 bg-transparent text-white placeholder-slate-400 text-sm sm:text-base outline-none py-2.5 px-1.5 sm:px-2"
+                        required
+                    />
+                    <button
+                        type="submit"
+                        id="search-btn"
+                        class="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-lg transition active:scale-95 shrink-0 cursor-pointer">
+                        Search
+                    </button>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+                    <span class="text-xs text-slate-500">Trending:</span>
+                    <button type="button" class="quick-chip text-xs px-3 py-1.5 rounded-full glass hover:border-cyan-400/50 text-slate-300 transition active:scale-95 cursor-pointer">Blinding Lights</button>
+                    <button type="button" class="quick-chip text-xs px-3 py-1.5 rounded-full glass hover:border-cyan-400/50 text-slate-300 transition active:scale-95 cursor-pointer">Starboy</button>
+                    <button type="button" class="quick-chip text-xs px-3 py-1.5 rounded-full glass hover:border-cyan-400/50 text-slate-300 transition active:scale-95 cursor-pointer">Faded</button>
+                    <button type="button" class="quick-chip text-xs px-3 py-1.5 rounded-full glass hover:border-cyan-400/50 text-slate-300 transition active:scale-95 cursor-pointer">Arijit Singh</button>
+                </div>
+            </form>
+
+            <div id="status-msg" class="hidden text-sm text-cyan-400 font-medium pt-4"></div>
+            <div id="results-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left pt-6"></div>
+        </section>
+
+        <section id="about-section" class="glass-strong rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                <div class="flex flex-col items-center text-center space-y-4">
+                    <div class="w-28 h-28 rounded-full bg-gradient-to-tr from-slate-900 via-cyan-950 to-purple-950 border-2 border-cyan-400/40 flex items-center justify-center shadow-2xl shadow-cyan-500/20">
+                        <i data-lucide="moon" class="w-12 h-12 text-amber-200"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-white">Minhaj Humayun Sifat</h3>
+                        <p class="text-xs text-cyan-400 font-medium mt-1">Developer & Creator</p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">
+                        About the Developer & Bot
+                    </div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">
+                        Music Bot (@Infinix65bot)
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Built by <strong class="text-white">Minhaj Humayun Sifat</strong>, this 3D web platform and Telegram bot let you discover and download your favorite music in one click. Search any track worldwide, listen right inside the website's built-in audio player, and download directly to your device—or use <strong class="text-cyan-400">@Infinix65bot</strong> on Telegram anytime inside your chats, groups, or channels.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="https://t.me/Infinix65bot" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold shadow-lg transition active:scale-95">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            https://t.me/Infinix65bot
+                        </a>
+                        <a href="#search-section"
+                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl glass hover:border-white/30 text-slate-200 text-sm font-semibold transition">
+                            <i data-lucide="music" class="w-4 h-4"></i>
+                            Start Searching
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="glass border-t border-white/10 mt-12 pb-24 sm:pb-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p>&copy; 2026 <strong class="text-white">Music Bot (@Infinix65bot)</strong>. Developed by <strong class="text-cyan-400">Minhaj Humayun Sifat</strong>.</p>
+            <a href="https://t.me/Infinix65bot" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition">
+                Telegram: @Infinix65bot
+            </a>
+        </div>
+    </footer>
+
+    <div id="player-bar" class="fixed bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 max-w-4xl mx-auto z-50 glass-strong rounded-2xl p-2.5 sm:p-4 border border-cyan-500/30 shadow-2xl shadow-cyan-950/80 hidden transition-all duration-300">
+        <div class="flex items-center gap-2.5 sm:gap-4">
+            <img id="player-art" src="https://placehold.co/80x80/0f172a/38bdf8?text=♪" alt="Art" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shrink-0 border border-white/10">
+            <div class="min-w-0 flex-1">
+                <h4 id="player-title" class="text-xs sm:text-sm font-semibold text-white truncate">Select a song</h4>
+                <p id="player-artist" class="text-[11px] sm:text-xs text-slate-400 truncate">Ready to play</p>
+                <div class="flex items-center gap-1.5 sm:gap-2 mt-1">
+                    <span id="player-current" class="text-[10px] text-slate-400 w-7 sm:w-8">0:00</span>
+                    <input id="player-seek" type="range" min="0" max="100" value="0" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    <span id="player-duration" class="text-[10px] text-slate-400 w-7 sm:w-8 text-right">0:00</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="player-toggle" type="button" class="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer">
+                    <i data-lucide="play" id="player-icon" class="w-5 h-5"></i>
+                </button>
+                <button id="player-close" type="button" class="w-8 h-8 rounded-lg glass text-slate-400 hover:text-white flex items-center justify-center active:scale-95 transition cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+        <audio id="global-audio" class="hidden"></audio>
+    </div>
+
+    <div id="toast" class="fixed top-20 right-4 z-[60] glass-strong border border-cyan-400/40 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-10px]"></div>
+
+    <script>
+        lucide.createIcons();
+
+        let scene, camera, renderer, coreSphere, outerRing, innerRing, starField;
+        let eqBars = [];
+        let pulseIntensity = 0;
+        let mouseX = 0, mouseY = 0;
+
+        function init3D() {
+            const canvas = document.getElementById('bg-canvas');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 12;
+
+            renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+            const p1 = new THREE.PointLight(0x06b6d4, 2, 50);
+            p1.position.set(10, 10, 10);
+            scene.add(p1);
+            const p2 = new THREE.PointLight(0xa855f7, 2, 50);
+            p2.position.set(-10, -10, 10);
+            scene.add(p2);
+
+            coreSphere = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(2.6, 2),
+                new THREE.MeshStandardMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.35 })
+            );
+            scene.add(coreSphere);
+
+            outerRing = new THREE.Mesh(
+                new THREE.TorusGeometry(4.2, 0.04, 16, 100),
+                new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.45 })
+            );
+            outerRing.rotation.x = Math.PI / 3;
+            scene.add(outerRing);
+
+            innerRing = new THREE.Mesh(
+                new THREE.TorusGeometry(3.5, 0.03, 16, 100),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 })
+            );
+            innerRing.rotation.y = Math.PI / 4;
+            scene.add(innerRing);
+
+            const barCount = 24;
+            const barGeo = new THREE.BoxGeometry(0.12, 1, 0.12);
+            const barMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
+            for (let i = 0; i < barCount; i++) {
+                const angle = (i / barCount) * Math.PI * 2;
+                const bar = new THREE.Mesh(barGeo, barMat);
+                bar.position.x = Math.cos(angle) * 5.2;
+                bar.position.y = Math.sin(angle) * 5.2;
+                bar.rotation.z = angle + Math.PI / 2;
+                scene.add(bar);
+                eqBars.push({ mesh: bar, offset: i * 0.4 });
+            }
+
+            const starCount = 450;
+            const starPositions = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount * 3; i++) starPositions[i] = (Math.random() - 0.5) * 45;
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.08, transparent: true, opacity: 0.7 }));
+            scene.add(starField);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    mouseX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+                    mouseY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+                }
+            }, { passive: true });
+
+            animate3D();
+        }
+
+        function triggerSearchPulse() { pulseIntensity = 1.0; }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const t = performance.now() * 0.001;
+            pulseIntensity = Math.max(0, pulseIntensity - 0.015);
+            const speedBoost = 1 + pulseIntensity * 4;
+            const scaleBoost = 1 + pulseIntensity * 0.25;
+
+            if (coreSphere) {
+                coreSphere.rotation.y += 0.004 * speedBoost;
+                coreSphere.rotation.x += 0.002 * speedBoost;
+                coreSphere.scale.setScalar(scaleBoost + Math.sin(t * 2) * 0.03);
+            }
+            if (outerRing) {
+                outerRing.rotation.z += 0.006 * speedBoost;
+                outerRing.rotation.y += 0.003 * speedBoost;
+            }
+            if (innerRing) {
+                innerRing.rotation.x -= 0.007 * speedBoost;
+                innerRing.rotation.z -= 0.004 * speedBoost;
+            }
+            eqBars.forEach((b) => {
+                const wave = Math.abs(Math.sin(t * (2.5 + pulseIntensity * 5) + b.offset));
+                b.mesh.scale.y = 0.4 + wave * (1.6 + pulseIntensity * 2.5);
+            });
+            if (starField) starField.rotation.y += 0.0005 * speedBoost;
+
+            camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.03;
+            camera.position.y += (-mouseY * 1.5 - camera.position.y) * 0.03;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+
+        window.onload = () => init3D();
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+            }, 3500);
+        }
+
+        const searchForm = document.getElementById('search-form');
+        const searchInput = document.getElementById('search-input');
+        const resultsList = document.getElementById('results-list');
+        const statusMsg = document.getElementById('status-msg');
+        let currentTracks = [];
+        let usingBackend = false;
+
+        document.querySelectorAll('.quick-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                searchInput.value = chip.textContent.trim();
+                performSearch(searchInput.value);
+            });
+        });
+
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = searchInput.value.trim();
+            if (q) performSearch(q);
+        });
+
+        async function performSearch(query) {
+          
